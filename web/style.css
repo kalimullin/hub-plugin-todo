@@ -1,0 +1,529 @@
+/* "To do" and "Questions" in the look of the Clean theme (the owner's source of truth for every plugin, 09.11): Clean's
+   variables (--c-t1/t2/t3, --c-fill, --c-hover, --c-badge, --c-alert…) with the page's own tokens as a fallback, so
+   without Clean it still reads. Two text sizes: 14/20 and 12/16; radii 4 badges, 8 buttons and rows, 12 menus. */
+.td-view, .td-rows {
+  --td-t1: var(--c-t1, var(--foreground)); --td-t2: var(--c-t2, var(--muted-foreground)); --td-t3: var(--c-t3, var(--muted-foreground));
+  --td-fill: var(--c-fill, var(--muted)); --td-hover: var(--c-hover, var(--muted)); --td-badge: var(--c-badge, var(--muted));
+  --td-line: var(--c-line, var(--border)); --td-line-strong: var(--c-line-strong, var(--ring, var(--foreground)));
+  --td-alert: var(--c-alert, var(--destructive)); --td-ring: var(--c-ring, var(--ring, var(--primary)));
+  --td-busy: var(--c-busy, color-mix(in oklab, #b7791f 70%, var(--foreground))); --td-busy-bg: var(--c-busy-bg, color-mix(in oklab, #b7791f 14%, var(--background)));
+  --td-free: var(--c-free, #1fb141); --td-free-bg: var(--c-free-bg, color-mix(in oklab, #1fb141 14%, var(--background)));
+}
+.td-view { font: 400 14px/20px var(--font); letter-spacing: -0.1px; color: var(--td-t1); container-type: inline-size; }
+.td-ic { display: inline-block; width: 16px; height: 16px; flex: none; background: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+.td-view :focus-visible { outline: 2px solid var(--td-ring); outline-offset: -2px; }
+
+/* the frame: a header over a scrolling column (the view is "full": no page padding) */
+.td-shell, .td-qmain { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; min-width: 0; }
+.td-scroll { overflow: auto; min-height: 0; padding: 12px 24px 40px; overscroll-behavior: contain; }
+.td-col { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+
+/* the header, as a session's header in Clean: 56 high, the title, a status pill, the tabs (.seg) on the right */
+.td-head { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px; box-sizing: border-box;
+  border-bottom: 1px solid var(--border); min-width: 0; }
+.td-h { margin: 0; font: 600 16px/24px var(--font-display, var(--font)); color: var(--td-t1); flex: none; white-space: nowrap; }
+html.th-clean .td-h { font: 700 18px/24px "Clean Lora", var(--font); letter-spacing: -0.1px; }
+.td-pill { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border: 0; border-radius: 4px;
+  background: var(--td-fill); color: var(--td-t2); font: 500 12px/16px var(--font); white-space: nowrap; }
+.td-sp { flex: 1; min-width: 0; }
+.td-head .seg { flex: none; }
+/* the list hidden: Clean puts its "show the list" button (.clean-fold-show) in the page's top-left corner and moves a
+   session's header aside by 56 (main > .head); the same room here, or the button sits on the title (owner 09.11) */
+@media (min-width: 761px) { html.th-clean .app.left-folded .td-head { padding-left: 56px; } }
+.td-seg .td-short { display: none; }
+/* the header measures its own column (the list beside an open panel is narrow on a wide screen too): the title never
+   shrinks; first the pill goes, then the tabs move to a row of their own, and in a very narrow one they take short labels.
+   A tab is never cut mid-word (owner 09.11) */
+.td-head-host { container: td-hd / inline-size; min-width: 0; }
+@container td-hd (max-width: 560px) { .td-head .td-pill { display: none; } }   /* the count is in the list row's badge too */
+@container td-hd (max-width: 480px) {
+  .td-head { padding-inline: 16px; }
+  .td-seg .td-full { display: none; }
+  .td-seg .td-short { display: inline; }
+}
+@container td-hd (max-width: 320px) {
+  .td-head { flex-wrap: wrap; row-gap: 8px; padding-block: 12px; }
+  .td-head .td-sp { display: none; }
+  .td-head .seg { order: 5; width: 100%; height: auto; }
+  .td-head .seg button { flex: 1; padding-inline: 4px; white-space: nowrap; }
+}
+
+.td-view .td-head-back { display: none; flex: none; width: 32px; height: 32px; min-height: 0; padding: 0; margin-left: -8px; border: 0;
+  border-radius: 8px; place-items: center; color: var(--td-t2); background: none; box-shadow: none; }
+@media (max-width: 760px) { .td-view .td-head-back { display: inline-grid; } }
+@container (max-width: 560px) { .td-scroll { padding: 8px 16px 32px; } }
+
+/* section headers */
+/* one text column: a section's label and the "N more" button start where the items' text does (after the 16 tick and
+   its 12 gap), not at the tick (owner 09.11) */
+.td-sec { margin: 24px 0 4px; padding: 0 0 0 28px; font: 500 12px/16px var(--font); color: var(--td-t2); }
+
+/* variant C "by kind" (owner 10.11): a group says the verb with its icon and count; a row says only the object.
+   One line: tick · [header] short name · who and when · the main action · "…"; the open row adds the whole text and the
+   rest of the actions on a second line across the name and the actions */
+.td-group { display: grid; gap: 2px; margin-bottom: 16px; }
+.td-gh { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; padding: 0 8px; margin-inline: -8px;
+  font: 600 14px/20px var(--font); color: var(--td-t1); min-width: 0; }
+.td-gh > .td-ic { color: var(--td-t2); }
+.td-gh-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.td-gh-n { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border-radius: 4px;
+  background: var(--td-badge); color: var(--td-t1); font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; }
+.td-view .td-gh-all { margin-left: auto; flex: none; }
+
+.td-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-areas: "c b s" ". d d";
+  column-gap: 12px; align-items: center; min-height: 44px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px;
+  position: relative; box-sizing: border-box; }
+.td-row > .td-check { grid-area: c; }
+.td-row > .td-body { grid-area: b; }
+.td-row > .td-side { grid-area: s; }
+.td-row > .td-detail { grid-area: d; min-width: 0; }
+.td-row.td-open { background: var(--td-fill); border-radius: 12px; padding-bottom: 12px; }
+.td-check { width: 16px; height: 16px; flex: none; padding: 0; border: 0; border-radius: 4px; cursor: pointer;
+  background: transparent; box-shadow: inset 0 0 0 1.5px var(--td-line-strong); position: relative; touch-action: manipulation;
+  display: grid; place-items: center; color: var(--background); }
+.td-check::before { content: ""; position: absolute; inset: -12px; }   /* a 40px target around the 16px box */
+.td-check.on { background: var(--td-t1); box-shadow: none; }
+span.td-check.on { cursor: default; opacity: .55; }   /* done with an answer the session got: no way back */
+.td-check.on .td-ic { width: 12px; height: 12px; }
+.td-check { user-select: none; -webkit-user-select: none; }
+/* a ticked row keeps its height and look until it leaves: the name struck through and dimmed, the rest quieter, its
+   buttons inert; a quick triple click on the tick selects nothing */
+.td-ticked { user-select: none; -webkit-user-select: none; }
+.td-ticked .td-obj, .td-ticked .td-hd { color: var(--td-t2); text-decoration: line-through; text-decoration-color: var(--td-t3); }
+.td-ticked :is(.td-detail, .td-meta > :not(.td-tag-ticked)) { opacity: .55; }
+.td-tag-ticked { color: var(--td-t2); background: var(--td-fill); }
+.td-body { min-width: 0; }
+.td-line { display: flex; align-items: center; gap: 8px; min-height: 32px; min-width: 0; }
+.td-view .td-name { display: flex; align-items: baseline; gap: 8px; flex: 0 1 auto; min-width: 0; padding: 0; margin: 0; border: 0;
+  background: none; box-shadow: none; color: var(--td-t1); font: 500 14px/20px var(--font); text-align: left; cursor: pointer;
+  border-radius: 4px; }
+.td-hd { flex: none; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.td-obj { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-hd + .td-obj { color: var(--td-t2); font-weight: 400; }   /* the header names it, the question follows quieter */
+.td-done .td-obj { font-weight: 400; color: var(--td-t2); }
+.td-meta { display: inline-flex; align-items: center; gap: 4px; flex: none; max-width: 50%; min-width: 0; margin-left: auto; padding-left: 8px;
+  font: 400 12px/16px var(--font); color: var(--td-t2); white-space: nowrap; }
+.td-av { flex: none; width: 16px; height: 16px; margin-right: 2px; border-radius: 50%; background: center / cover no-repeat;
+  display: inline-grid; place-items: center; font: 400 11px/16px var(--font); overflow: hidden; }
+.td-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16ch; min-width: 0; }
+.td-who + .td-at::before { content: "·"; margin-right: 4px; color: var(--td-t3); }
+.td-at { flex: none; }
+.td-meta .td-tag { margin-left: 4px; }
+.td-tag { display: inline-flex; align-items: center; height: 16px; padding: 0 4px; border-radius: 4px; background: var(--td-fill);
+  color: var(--td-t2); font: 500 12px/16px var(--font); white-space: nowrap; }
+.td-tag-perm, .td-tag-tool, .td-tag-mcp { color: var(--td-busy); background: var(--td-busy-bg); }
+.td-tag-asked, .td-tag-wait { color: var(--td-t1); background: var(--td-badge); }
+.td-detail { padding-top: 4px; }
+.td-full { margin: 4px 0 0; max-width: 68ch; color: var(--td-t2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.td-full:first-child { color: var(--td-t1); }
+.td-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; position: relative; }
+.td-view :is(.td-acts, .td-side, .td-gh) .btn, .td-view .td-words .btn, .td-view .td-empty .btn { height: auto; min-height: 28px;
+  padding: 0 10px; border-radius: 8px; font: 500 14px/20px var(--font); touch-action: manipulation; user-select: none; white-space: nowrap; }
+.td-chip { max-width: 100%; }
+.td-side { display: flex; gap: 4px; align-items: center; flex: none; }
+.td-view :is(.td-side, .td-acts, .td-gh) .btn.quiet { border: 0; background: none; box-shadow: none; color: var(--td-t2); }
+.td-narrow { display: none; }
+.td-link { display: inline-block; color: var(--td-t1); text-decoration: underline; text-underline-offset: 2px; }
+.td-acts > .td-menu { left: 0; right: auto; top: calc(100% + 4px); }
+.td-status { margin: 8px 0 0; font: 400 12px/16px var(--font); color: var(--td-t2); }
+.td-status.err { color: var(--td-alert); }
+/* hovered, its fill takes the same box as a row's (from -8), so its text stays on the items' text column */
+.td-view .td-more { justify-self: start; min-height: 32px; margin: 8px 0 0 -8px; padding: 0 12px 0 36px; border: 0; border-radius: 8px;
+  background: none; box-shadow: none; color: var(--td-t2); font: 400 14px/20px var(--font); }
+.td-words { display: flex; gap: 8px; margin-top: 8px; align-items: flex-end; }
+.td-words-in { flex: 1; min-width: 0; min-height: 32px; padding: 6px 12px; resize: vertical; border: 1px solid var(--td-line);
+  border-radius: 8px; background: var(--background); color: var(--td-t1); font: 400 14px/20px var(--font); box-sizing: border-box; }
+.td-words-in:focus { outline: none; border-color: var(--td-line-strong); }
+.td-body > .composer, .td-body > form.composer { margin-top: 8px; }
+
+/* the "later" menu, as a Clean menu */
+.td-menu { position: absolute; right: 8px; top: 40px; z-index: var(--z-menu, 30); min-width: 200px; padding: 4px;
+  border-radius: 12px; background: var(--popover, var(--background)); color: var(--td-t1); display: grid;
+  box-shadow: 0 0 0 1px var(--td-line), var(--shadow-lift, 0 8px 24px rgb(0 0 0 / .12)); }
+.td-menu-i { text-align: left; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent;
+  color: inherit; font: 400 14px/20px var(--font); cursor: pointer; }
+
+/* work at the agents: a row of the list */
+.td-prog { display: flex; gap: 12px; align-items: center; min-height: 40px; padding: 8px; margin: 0 -8px; border-radius: 8px;
+  color: inherit; text-decoration: none; }
+.td-prog-dot { width: 16px; display: grid; place-items: center; flex: none; }
+.td-prog-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--td-t3); }
+.td-prog-dot.busy::before { background: var(--td-busy); }
+.td-prog .td-body { display: grid; gap: 2px; }
+.td-prog-title, .td-prog-meta { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-prog-meta { font: 400 12px/16px var(--font); color: var(--td-t2); }
+.td-prog-at { align-self: flex-start; font: 400 12px/16px var(--font); color: var(--td-t3); white-space: nowrap; margin-top: 2px; }
+
+/* empty, loading, error */
+.td-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 72px 24px; }
+.td-empty-mark { width: 48px; height: 48px; border-radius: 50%; margin-bottom: 12px; display: grid; place-items: center;
+  background: var(--td-free-bg); color: var(--td-free); }
+.td-empty-mark .td-ic { width: 24px; height: 24px; }
+.td-empty-calm .td-empty-mark { background: var(--td-fill); color: var(--td-t2); }
+.td-empty-err .td-empty-mark { background: color-mix(in oklab, var(--td-alert) 12%, var(--background)); color: var(--td-alert); }
+.td-empty-title { margin: 0; font-weight: 500; }
+.td-empty-sub { margin: 0 0 8px; max-width: 40ch; color: var(--td-t2); }
+.td-empty-sub:empty { display: none; }
+/* "To do": the empty state is one line where the rows start (variant C) */
+.td-empty-line { display: flex; align-items: center; gap: 12px; padding: 16px 0 24px; }
+.td-empty-line .td-empty-mark { width: 40px; height: 40px; margin: 0; flex: none; }
+.td-empty-line .td-empty-mark .td-ic { width: 20px; height: 20px; }
+.td-empty-line .td-empty-title { font-weight: 600; }
+.td-empty-line .td-empty-sub { margin: 0; font: 400 12px/16px var(--font); }
+.td-skel { display: grid; gap: 2px; padding: 4px 0; }
+.td-skel-row { display: flex; gap: 12px; align-items: center; padding: 14px 0; }
+.td-skel-dot { width: 16px; height: 16px; border-radius: 4px; background: var(--td-fill); flex: none; }
+.td-skel-line { height: 12px; border-radius: 4px; background: var(--td-fill); animation: td-pulse 1.4s ease-in-out infinite; }
+@keyframes td-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .td-skel-line { animation: none; } }
+
+/* Questions: the list, and the open answer in a panel on the right for the full height (like md-panel) */
+.td-qshell { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; position: relative; }
+/* the panel takes the width of the page's right panel (the owner's drag included), but the list keeps 300 at least */
+.td-qshell.wide.open { grid-template-columns: minmax(300px, 1fr) min(var(--right-w, clamp(320px, 30vw, 440px)), calc(100% - 300px)); }
+.td-qmain .td-scroll { padding-inline: 16px; }
+.td-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.td-q { display: grid; grid-template-columns: minmax(0, 1fr) 16px; grid-template-areas: "top marks" "title marks" "q marks";
+  column-gap: 8px; row-gap: 2px; text-align: left; padding: 8px; margin: 0 -8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--td-t1); font: inherit; cursor: pointer; min-width: 0; touch-action: manipulation; }
+.td-q.on { background: var(--td-fill); }
+.td-q-top { grid-area: top; display: flex; gap: 8px; font: 400 12px/16px var(--font); color: var(--td-t2); min-width: 0; }
+.td-q-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-q-at { margin-left: auto; white-space: nowrap; color: var(--td-t3); }
+/* the hierarchy of a chat row in Clean: the reply is the main text, who and the quote are secondary, the time tertiary;
+   unread is heavier, never a dimmer read row (owner 09.11: all grey read as "switched off") */
+.td-q-title { grid-area: title; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--td-t1); font: 400 14px/20px var(--font); }
+.td-q.unread .td-q-title { font-weight: 600; }
+.td-q.unread .td-q-who { color: var(--td-t1); font-weight: 500; }
+.td-q-q { grid-area: q; font: 400 12px/16px var(--font); color: var(--td-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-q-marks { grid-area: marks; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; }
+.td-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--td-alert); }
+.td-star.on { color: var(--amber-500, #e8a400); }
+.td-panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; min-width: 0;
+  border-left: 1px solid var(--border); background: var(--background); }
+.td-qshell:not(.wide) .td-panel { position: absolute; inset: 0; z-index: 5; border-left: 0; }
+.td-ph { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 16px; box-sizing: border-box;
+  border-bottom: 1px solid var(--border); }
+.td-ph-titles { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.td-ph-title { margin: 0; font: 500 14px/20px var(--font); color: var(--td-t1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-view .td-ph-title:focus, .td-view .td-ph-title:focus-visible { outline: none; }   /* focus lands here on open: a heading, not a control */
+.td-ph-sub { margin: 0; font: 400 12px/16px var(--font); color: var(--td-t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-view .td-ph-sub a { color: inherit; text-decoration: none; background: none; padding: 0; border-radius: 0; }
+.td-ph-acts { display: flex; gap: 4px; flex: none; }
+.td-view .td-ib { display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 8px;
+  background: none; box-shadow: none; color: var(--td-t2); }
+.td-view .td-ib.td-star.on { color: var(--amber-500, #e8a400); }
+.td-pbody { overflow: auto; min-height: 0; padding: 16px 16px 24px; overscroll-behavior: contain; }
+.td-asked { margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--td-line); color: var(--td-t2); overflow-wrap: anywhere; }
+.td-md { margin-top: 16px; overflow-wrap: anywhere; }
+.td-md:not(.td-md-core) p { margin: 0 0 8px; }
+.td-md:not(.td-md-core) ul { margin: 0 0 8px; padding-left: 20px; }
+.td-md:not(.td-md-core) code { font-family: var(--font-code); font-size: 12px; padding: 0 4px; border-radius: 4px; background: var(--code-bg, var(--td-fill)); }
+.td-md a { color: var(--primary); }
+.td-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.td-file { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 8px; background: var(--td-fill);
+  color: var(--td-t1); text-decoration: none; font: 400 12px/16px var(--font); max-width: 100%; }
+.td-file.pic { padding: 0; background: none; }
+.td-file-img { display: block; max-width: min(280px, 100%); max-height: 200px; border-radius: 12px; box-shadow: 0 0 0 1px var(--td-line); object-fit: cover; }
+.td-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-pfoot { padding: 8px 12px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+/* "To do" / "Questions" rows in the session list: Clean's detailed session row (a 32 tile r8 with a 1px ring, the name
+   14/20, the time and the preview 12/16) and its chats' badge for the count: red 16 r4, white number, no chevron */
+.td-rows { display: grid; gap: 2px; --td-pv: var(--c-preview, var(--muted-foreground)); --td-ring-soft: var(--c-line-soft, var(--border)); }
+.td-rows.place-tabs { padding: 8px 12px 0; }      /* the list's own side padding (#list: 0 12px): tiles line up with the sessions' */
+.td-rows[hidden], .td-srow[hidden] { display: none; }   /* rows turned off in Settings → Look */
+.td-srow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-areas: "tile nm at" "tile pv n";
+  column-gap: 12px; row-gap: 4px; align-items: center; min-height: 56px; padding: 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--td-t1); font: inherit; text-align: left; cursor: pointer; width: 100%;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.td-srow[aria-current="true"] { background: var(--background); border-radius: 12px; box-shadow: 0 0 0 1px var(--td-ring-soft); }
+.td-srow:focus-visible { outline: 2px solid var(--td-ring); outline-offset: -2px; }
+.td-srow-tile { grid-area: tile; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--td-fill); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--td-t1) 10%, transparent); color: var(--td-t1); }
+.td-srow-nm { grid-area: nm; font: 400 14px/20px var(--font); letter-spacing: -0.1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-srow-at { grid-area: at; font: 400 12px/16px var(--font); color: var(--td-t2); white-space: nowrap; justify-self: end; }
+.td-srow-pv { grid-area: pv; font: 400 12px/16px var(--font); color: var(--td-pv); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-srow-n { grid-area: n; justify-self: end; display: inline-flex; align-items: center; justify-content: center; height: 16px;
+  min-width: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 4px; background: var(--td-alert); color: #fff;
+  font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; }
+.td-srow-n[hidden] { display: none; }
+
+/* mouse only: no sticky hover on touch */
+@media (hover: hover) and (pointer: fine) {
+  .td-row:not(.td-ticked):not(.td-open):hover, .td-prog:hover, .td-q:hover { background: var(--td-hover); }
+  .td-view .td-name:hover .td-obj { text-decoration: underline; text-decoration-color: var(--td-t3); text-underline-offset: 3px; }
+  .td-q.on:hover { background: var(--td-fill); }
+  .td-check:hover { box-shadow: inset 0 0 0 1.5px var(--td-t1); }
+  .td-check.on:hover { box-shadow: none; opacity: .85; }
+  span.td-check.on:hover { opacity: .55; }
+  .td-view :is(.td-side, .td-acts, .td-gh) .btn.quiet:hover, .td-view .td-more:hover, .td-view .td-ib:hover, .td-view .td-head-back:hover { background: var(--td-fill); color: var(--td-t1); }
+  .td-menu-i:hover { background: var(--td-fill); }
+  .td-ph-sub a:hover { color: var(--td-t1); }
+  .td-srow:hover { background: var(--td-hover); }
+  .td-srow[aria-current="true"]:hover { background: var(--background); }
+  .td-file:hover { background: var(--td-badge); }
+}
+
+/* narrow column (a phone, or a narrow window): side actions go under the body, bigger targets, 16px inputs */
+@container (max-width: 560px) {
+  /* the name takes its own lines: the header, the object in two lines at most, then who and when */
+  .td-line { display: block; padding: 2px 0; }
+  .td-view .td-name { display: block; }
+  .td-hd { display: block; max-width: 100%; }
+  .td-obj { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+  .td-meta { display: flex; max-width: none; margin: 4px 0 0; padding: 0; }
+  .td-who { max-width: 24ch; }
+  .td-wide { display: none; }
+  .td-narrow { display: inline-flex; }
+}
+@media (pointer: coarse) {
+  .td-view .td-acts .btn, .td-view .td-side .btn, .td-view .td-words .btn, .td-menu-i { min-height: 40px; }
+  .td-view .td-ib { width: 40px; height: 40px; }
+  .td-view textarea, .td-view input { font-size: max(16px, 1em); }
+}
+@media (max-width: 760px) {
+  .td-words-in { font-size: 16px; }
+}
+
+/* Favourites. The star on a message is the owner's ⭐ reaction; the list is a view like "Questions". */
+.td-fav { grid-template-areas: "top marks" "title marks" "q marks"; grid-template-columns: minmax(0, 1fr) 24px; }
+.td-fav .td-fav-head { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.td-fav .td-fav-star { grid-area: marks; align-self: start; }
+.td-fav.gone { cursor: default; }
+.td-fav.gone .td-q-title { color: var(--td-t2); }
+.td-fav:focus-visible { outline: 2px solid var(--td-ring); outline-offset: -2px; }
+/* the message opened from "Favourites": a warm wash of the star's colour over the whole line (a halo past its edges, as
+   the core's own "arrive"), held a moment and let go; without motion it stands as long and goes at once */
+.feed .row.td-fav-lit { --td-lit: color-mix(in oklab, var(--c-busy, var(--amber-500, #e8a400)) 16%, transparent);
+  border-radius: 12px; animation: td-fav-lit 2000ms ease-out both; }
+@keyframes td-fav-lit {
+  0%, 50% { background-color: var(--td-lit); box-shadow: 0 0 0 8px var(--td-lit); }
+  100% { background-color: transparent; box-shadow: 0 0 0 8px transparent; }
+}
+/* "Looking for the message…": a quiet pill over the top of the feed while the chat's past loads */
+.td-fav-seek { position: fixed; z-index: 40; transform: translateX(-50%); max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 6px 12px; border-radius: 999px; font: 500 12px/16px var(--font); font-variant-numeric: tabular-nums; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; pointer-events: none; color: var(--c-t2, var(--muted-foreground));
+  background: var(--card, var(--background)); box-shadow: var(--c-field, 0 2px 8px rgb(0 0 0 / 0.12));
+  animation: td-fav-seek-in 150ms ease-out; }
+@keyframes td-fav-seek-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .td-fav-seek { animation: none; }
+  .feed .row.td-fav-lit { animation: none; background-color: var(--td-lit); box-shadow: 0 0 0 8px var(--td-lit); }
+}
+
+/* the star on a message: the core's "Reply" next to it sets the look — the same quiet button, shown with it on hover and
+   from the keyboard, always on a touch screen; a set star stays in sight, filled, in the star colour of "Questions" */
+.td-msg-star { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: 0 0 0 4px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--muted-foreground); vertical-align: middle; cursor: pointer;
+  opacity: 0; transition: opacity 120ms ease; }
+.td-msg-star .onn, .td-msg-star.on .off { display: none; }
+.td-msg-star.on .onn { display: inline-block; }
+.td-msg-star.on { opacity: 1; color: var(--amber-500, #e8a400); }
+.row:focus-within > .b > .td-msg-star, .row:focus-within > .b > .reply-box > .meta > .td-msg-star, .td-msg-star:focus-visible { opacity: 1; }
+.td-msg-star:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .row:hover > .b > .td-msg-star, .row:hover > .b > .reply-box > .meta > .td-msg-star { opacity: 1; }
+  .td-msg-star:hover { color: var(--foreground); background: var(--muted); }
+  .td-msg-star.on:hover { color: var(--amber-500, #e8a400); }
+}
+@media (hover: none) { .td-msg-star { opacity: 1; } }
+.row.out > .b:has(> .byline) > .td-msg-star { grid-column: 4; grid-row: 1; margin: 0; }
+/* the owner's own message has no "Reply": the star stands outside the bubble on its left, at the time row */
+.row.mine > .b { position: relative; }
+.row.mine > .b > .td-msg-star { position: absolute; top: 0; right: calc(100% + 4px); margin: 0; }
+/* the core's ⭐ chip under the message: the star already says it */
+.reactions.td-rx-star { display: none; }
+
+/* in Clean: "Reply" is a 24 button with a 16 icon at the top right of the row; the star is the same, 4 to its left */
+html.th-clean .row > .b > .td-msg-star, html.th-clean .row > .b > .reply-box > .meta > .td-msg-star { position: absolute; z-index: 2; top: -2px; right: 28px; width: 24px; height: 24px; margin: 0;
+  border-radius: 8px; color: var(--c-t2); }
+html.th-clean .row.mine > .b > .td-msg-star { top: 0; right: calc(100% + 4px); }
+html.th-clean .row > .b > .td-msg-star.solo { right: 0; }   /* a line without "Reply": the star takes its place */
+/* the core's "Copy" (a 24 button next to "Reply", further out): the star keeps clear of it. A reply has the page's "Reaction" in its
+   DOM (the reactions plugin hides it, the theme and "Copy" count its place): there "Copy" is the second place out and the star the
+   first; without it "Copy" is the first and the star the second. On your own message "Reply" and "Copy" stand outside its left edge
+   (4 and 32 from it) and the star after them (60) */
+html.th-clean .row > .b:has(> .copy-btn):not(:has(> .react-add)) > .td-msg-star { right: 56px; }
+/* a reply to you (a session's answer with its name line in a box): "Reply" and "Copy" stand in that line (its end, as wide as the text), not at
+   the edge of the block — the star is in the line with them, the next place out (the core's "Reaction" is not in that line) */
+html.th-clean .row > .b > .reply-box > .meta > .td-msg-star { right: 56px; }
+html.th-clean .row > .b:has(> .copy-btn) > .td-msg-star.solo { right: 28px; }
+/* the core's "Reaction" next to "Reply" is shown (the reactions plugin is off; html.td-rx says so): it takes the first place out, the
+   star goes one further, and past "Copy" if there is one */
+html.th-clean.td-rx .row:not(.mine) > .b:has(> .reply-btn ~ .react-add) > .td-msg-star { right: 56px; }
+html.th-clean.td-rx .row:not(.mine) > .b:has(> .reply-btn ~ .react-add):has(> .copy-btn) > .td-msg-star { right: 84px; }
+html.th-clean .row.mine > .b:has(> .reply-btn) > .td-msg-star { right: calc(100% + 32px); }
+html.th-clean .row.mine > .b:has(> .reply-btn):has(> .copy-btn) > .td-msg-star { right: calc(100% + 60px); }
+/* a phone: your own message has a margin one button wide on its left, "Copy" stands under "Reply" there (the core, Clean) — the star goes under
+   "Copy", not into a third column that stood outside the screen */
+@media (max-width: 760px) {
+  html.th-clean .row.mine > .b:has(> .reply-btn):has(> .copy-btn) > .td-msg-star { top: 56px; right: calc(100% + 4px); }
+}
+/* a folded card of the core's records: the star at its head row, left of the chevron */
+html.th-clean .row.chat-group > .b > .td-msg-star { top: 12px; right: 24px; }
+/* an opened card: its collapse chevron is a 24 corner button at the top right (6 from the edge, top 10, Clean); the star is the same
+   size, 4 to its left, and the card's text stops short of both (64) — so they never stand on one another */
+html.th-clean .row.chat-group:has(> .b > .chat-head[aria-expanded="true"]) > .b > .td-msg-star { top: 10px; right: 34px; }
+html.th-clean .row.chat-group:has(> .b > .chat-head[aria-expanded="true"]) > .b:has(> .td-msg-star) { padding-right: 64px; }
+/* the buttons over the first line take its room: its words stop short of them (a phone's column is narrow) */
+html.th-clean .row > .b:has(> .td-msg-star.solo) > .meta:first-child { padding-right: 32px; }
+html.th-clean .row > .b > .reply-box > .meta:has(> .td-msg-star) { padding-inline-end: 84px; }
+html.th-clean .row.chat-group > .b:has(> .td-msg-star) > .chat-head .chat-preview { margin-right: 32px; }
+html.th-clean :is(.row > .b, .row > .b > .reply-box > .meta) > .td-msg-star.on { color: var(--amber-500, #e8a400); }
+@media (hover: hover) and (pointer: fine) {
+  html.th-clean :is(.row > .b, .row > .b > .reply-box > .meta) > .td-msg-star:hover { color: var(--c-t1); background: var(--c-fill); }
+  html.th-clean :is(.row > .b, .row > .b > .reply-box > .meta) > .td-msg-star.on:hover { color: var(--amber-500, #e8a400); }
+}
+@media (hover: none) { html.th-clean :is(.row > .b, .row > .b > .reply-box > .meta) > .td-msg-star:not(.on) { color: var(--c-t3); } }
+html.th-clean :is(.row > .b, .row > .b > .reply-box > .meta) > .td-msg-star:focus-visible { outline: 2px solid var(--c-ring); outline-offset: 2px; }   /* as "Reply" (.linkbtn): the grey ring */
+html.th-clean .row.mine > .b:has(> .reactions.td-rx-star > .react-chip:only-child) { padding-bottom: 16px; margin-bottom: 0; }
+/* the menu item — the core's .cm-item; the icon at the core's 20 box */
+.ctx-menu .td-cm-fav .td-ic { width: 20px; height: 20px; -webkit-mask-size: 16px; mask-size: 16px; }
+
+/* "In progress" (variant A "summary"): a row — [product] the task … who · days / the next step and the state / the step in
+   full when open. The same two text sizes, rows 8 radius, the badge as .td-gh-n; the count is the group's. */
+.og-group { margin-bottom: 20px; }
+.og-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n m" "s s" "d d"; align-items: center;
+  padding: 8px; margin: 0 -8px; border-radius: 8px; min-width: 0; }
+@media (hover: hover) and (pointer: fine) { .og-row:not(.open):hover { background: var(--td-hover); } }
+.og-row.open { background: var(--td-fill); border-radius: 12px; padding-bottom: 12px; }
+.og-row > .og-name { grid-area: n; } .og-row > .og-meta { grid-area: m; } .og-row > .og-status { grid-area: s; } .og-row > .og-detail { grid-area: d; }
+.td-view .og-name { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; margin: 0; border: 0; background: none;
+  box-shadow: none; color: var(--td-t1); font: 500 14px/20px var(--font); text-align: left; cursor: pointer; border-radius: 4px; }
+.td-view .og-name:focus-visible { outline-offset: 2px; }
+.og-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.og-row.open .og-name { align-items: flex-start; }
+.og-row.open .og-what { white-space: normal; overflow-wrap: anywhere; }
+.og-row.open .og-tag { margin-top: 2px; }
+.og-tag { flex: none; display: inline-block; height: 16px; padding: 0 4px; border-radius: 4px; max-width: 18ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--td-fill); color: var(--td-t2); font: 500 12px/16px var(--font); }
+.og-row.open .og-tag { background: var(--td-badge); }
+.og-meta { display: inline-flex; align-items: center; gap: 6px; justify-self: end; padding-left: 12px; max-width: 40cqi; min-width: 0;
+  font: 400 12px/16px var(--font); color: var(--td-t2); white-space: nowrap; }
+.og-who { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 18ch; }
+.og-days { flex: none; display: inline-flex; align-items: center; gap: 2px; color: var(--td-t3); font-variant-numeric: tabular-nums; }
+.og-who + .og-days::before { content: "·"; margin-right: 4px; color: var(--td-t3); }
+.og-days.stale { color: var(--td-t2); }
+.og-days .td-ic { width: 12px; height: 12px; }
+.og-status { margin: 2px 0 0; font: 400 12px/16px var(--font); color: var(--td-t2); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; min-width: 0; }
+.og-next { font-weight: 500; color: var(--td-t1); }
+.og-sep { color: var(--td-t3); }
+.og-detail { padding-top: 8px; min-width: 0; }
+.og-full { margin: 0 0 8px; max-width: 68ch; color: var(--td-t1); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/20px var(--font); }
+.og-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.td-view .og-acts .btn { height: auto; min-height: 28px; padding: 0 10px; margin-left: -10px; border-radius: 6px; font: 500 14px/20px var(--font);
+  white-space: nowrap; border: 0; background: none; box-shadow: none; color: var(--td-t1); }
+@media (hover: hover) and (pointer: fine) { .td-view .og-acts .btn:hover { background: var(--td-hover); } }
+.og-src { font: 400 12px/16px var(--font); color: var(--td-t2); }
+/* "Done" / "Not relevant" in the open row: the page's own buttons, as "Reply" of a to-do row (.td-acts .btn) */
+.og-marks { margin: 4px 0 8px; align-items: center; }
+.og-marks .og-mark-err { flex-basis: 100%; margin: 0; color: var(--td-alert); }
+/* a marked row for a few seconds: the name struck through and quiet, what was marked and who will be told, "Undo" */
+.og-marked { user-select: none; -webkit-user-select: none; }
+.td-view .og-marked .og-name { cursor: default; }
+.og-marked .og-what { color: var(--td-t2); text-decoration: line-through; text-decoration-color: var(--td-t3); }
+.og-marked .og-tag { opacity: .55; }
+.og-marked .og-mark-err { color: var(--td-alert); }
+.og-marked .og-status { white-space: normal; }   /* who will be told is read whole, on a phone in two lines */
+.td-view .og-marked .og-undo { height: auto; min-height: 28px; padding: 0 10px; border-radius: 8px; font: 500 14px/20px var(--font);
+  touch-action: manipulation; user-select: none; white-space: nowrap; }
+@media (pointer: coarse) { .td-view .og-marked .og-undo { min-height: 40px; } }
+.og-face { --sz: 16px; flex: none; width: var(--sz); height: var(--sz); border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--td-fill); color: var(--td-t2); font: 600 7px/1 var(--font); overflow: hidden; }
+.og-face .td-ic { width: 10px; height: 10px; }
+.og-face.tile { border-radius: 5px; }
+.og-face.none { background: none; box-shadow: inset 0 0 0 1px var(--td-line-strong); }
+.og-meta .td-av { flex: none; width: 16px; height: 16px; }
+.og-err { margin-bottom: 20px; align-items: flex-start; }
+.og-err .td-empty-sub { overflow-wrap: anywhere; }
+.td-view .og-retry { flex: none; margin-left: auto; height: auto; min-height: 28px; padding: 0 10px; border-radius: 8px; font: 500 14px/20px var(--font); }
+/* the release block over the groups: the same two sizes (14/20, 12/16), no frames, rows like .og-row; the update time in the
+   heading's tail; "Мешает" / "Дальше" are small labels in a column of their own so a long cell wraps under its text */
+.rel { margin-bottom: 20px; }
+.rel-at { margin-left: auto; flex: none; font: 400 12px/16px var(--font); color: var(--td-t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rel-row { padding: 6px 8px; margin: 0 -8px; min-width: 0; }
+.rel-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.rel-item { min-width: 0; overflow-wrap: anywhere; font: 500 14px/20px var(--font); color: var(--td-t1); }
+.rel-done { flex: none; max-width: 40cqi; text-align: right; font: 400 12px/16px var(--font); color: var(--td-t2); font-variant-numeric: tabular-nums; }
+.rel-line { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; margin: 2px 0 0; font: 400 12px/16px var(--font); }
+.rel-k { color: var(--td-t2); }
+.rel-v { min-width: 0; overflow-wrap: anywhere; color: var(--td-t1); }
+.rel-dec { margin-top: 12px; }
+/* the comment action: always there on a touch screen; with a mouse it shows on the row's hover, on focus and while open */
+.td-rc-head { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.td-view .td-rc-btn { flex: none; align-self: center; width: 28px; height: 28px; min-height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 8px;
+  background: none; box-shadow: none; color: var(--td-t2); display: inline-grid; place-items: center; touch-action: manipulation; user-select: none; }
+.td-rc-c .rel-v { display: grid; gap: 2px; }
+.td-rc-text { white-space: pre-wrap; }
+.td-rc-meta { color: var(--td-t2); font-variant-numeric: tabular-nums; }
+.td-rc-field { margin: 8px 0 0; }
+.td-rc-field .attach { display: none; }   /* a comment is words: the module takes no files */
+.td-rc-field .td-status { margin-top: 4px; }
+/* the core's own .btn:hover fills on a touch screen too, and stays after a tap: only a mouse gets the fill */
+.td-view .td-rc-btn.btn:hover { background: none; color: var(--td-t2); }
+.td-view .td-rc-btn.btn[aria-expanded="true"] { color: var(--td-t1); }
+@media (pointer: coarse) { .td-view .td-rc-btn { width: 36px; height: 36px; min-height: 36px; margin: -8px 0; } }
+@media (hover: hover) and (pointer: fine) {
+  .rel-row:not(:hover, :focus-within) .td-rc-btn[aria-expanded="false"] { opacity: 0; }
+  .td-view .td-rc-btn.btn:hover { background: var(--td-fill); color: var(--td-t1); }
+}
+.rel-dec-h { margin: 0; font: 500 14px/20px var(--font); color: var(--td-t1); }
+.rel-dec-l { list-style: none; margin: 4px 0 0; padding: 0; }
+.rel-dec-l li { position: relative; padding-left: 12px; font: 400 14px/20px var(--font); color: var(--td-t1); overflow-wrap: anywhere; }
+.rel-dec-l li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--td-t3); }
+.og-foot { margin: 4px 0 0; font: 400 12px/16px var(--font); color: var(--td-t3); }
+@container (max-width: 560px) {
+  .og-row { grid-template-areas: "n n" "s m" "d d"; }
+  .og-row > .og-meta { max-width: none; align-self: end; }
+  .og-row:not(:has(> .og-status)) { grid-template-areas: "n n" ". m" "d d"; }
+  .og-tag { max-width: 12ch; }
+}
+
+/* review 30.11 ----------------------------------------------------------------------------------------------------- */
+/* a tab's count: a plain muted number after the label, no dot; 55% of the text colour reads at 4.7:1 (40% is 2.85:1) */
+.td-seg .td-n { margin-left: 6px; opacity: .55; font-variant-numeric: tabular-nums; }
+/* a row without "…": the whole row is the button (the name stays the keyboard's) */
+.td-row.td-click:not(.td-ticked) { cursor: pointer; }
+.td-row.td-click.td-open .td-line, .td-row.td-click.td-open .td-side { cursor: pointer; }
+.td-row.td-click.td-open .td-detail { cursor: auto; }
+/* the open row as a decision: the ask first, the context under it, the answers, then the item's own management */
+.td-ctx { margin-top: 0; max-width: 68ch; color: var(--td-t2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.td-ctx .td-md { display: block; margin: 0; }
+.td-ctx .td-md p, .td-ctx .td-md ul { margin: 0; }
+.td-ctx ul { margin: 0; padding-left: 18px; }
+.td-ctx .td-quote { padding-left: 12px; border-left: 2px solid var(--td-line-strong); }
+.td-fieldbox { margin-top: 8px; }
+/* four tabs with their counts on a phone: tighter, or the last one is cut off */
+@container td-hd (max-width: 480px) { .td-seg .td-n { margin-left: 3px; } .td-head .seg button { padding-inline: 7px; } .td-head { gap: 6px; } }
+
+/* compact card 01.12 ------------------------------------------------------------------------------------------------ */
+/* the open card says its ask once, in the title line (whole, it wraps); who and when stay at its right (a phone: under it) */
+.td-open .td-line { align-items: flex-start; }
+.td-open .td-name { padding-block: 6px; }
+.td-open .td-meta { padding-top: 8px; }
+.td-open .td-obj { white-space: normal; overflow: visible; overflow-wrap: anywhere; -webkit-line-clamp: unset; display: block; }
+.td-detail { padding-top: 0; }
+.td-row.td-open { padding-bottom: 12px; }
+/* one row of buttons, 24 high (Clean): the decision filled, the other answers as chips, the management quiet */
+.td-acts.td-acts-r { margin-top: 8px; gap: 4px; align-items: center; }
+.td-view .td-acts-r .btn { height: 24px; min-height: 24px; padding: 0 8px; border-radius: 8px; font: 500 14px/20px var(--font); position: relative; }
+.td-view .td-acts-r .btn.td-chip { padding-inline: 10px; background: var(--td-badge); box-shadow: none; border: 0; color: var(--td-t1); }
+.td-view .td-acts-r .btn.primary { padding-inline: 10px; }
+.td-view .td-acts-r .btn::after { content: ""; position: absolute; inset: -4px -2px; }   /* a 32 target around the 24 button */
+.td-acts-r > .btn.quiet:first-child { margin-left: -8px; }   /* a row that starts quiet lines its text up with the title */
+.td-view .td-side .btn { height: 24px; min-height: 24px; padding: 0 10px; border-radius: 8px; position: relative; }
+.td-view .td-side .btn::after { content: ""; position: absolute; inset: -8px -2px; }
+.td-view .td-acts-r .btn.quiet { padding-inline: 6px; }
+.td-acts-r > .btn.quiet:first-child { margin-left: -6px; }
+@container (max-width: 560px) {
+  /* a phone: who and when sit right under the title, the one main action stays at the right */
+  .td-open .td-name { padding-block: 0; }
+  .td-open .td-meta { padding-top: 0; margin-top: 2px; }
+  .td-open .td-line { padding: 4px 0 0; }
+  .td-acts.td-acts-r { gap: 2px; }
+  .td-view .td-acts-r .btn { padding-inline: 8px; }
+}

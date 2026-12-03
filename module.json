@@ -1,0 +1,15 @@
+{
+ "name": "todo",
+ "version": "0.1.0",
+ "api": "^2.6",
+ "description": "To do and Questions: what waits for the owner (cards, permissions, tools, sign-ins, \"waits for your word\", \"do it by hand\", task results), the sessions' answers to the owner's questions, starred messages",
+ "run": [
+  "python3",
+  "main.py"
+ ],
+ "capabilities": [
+  "http",
+  "doctor"
+ ],
+ "web": "web/main.js"
+}

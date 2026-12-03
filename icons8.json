@@ -1,0 +1,113 @@
+{
+ "version": 2,
+ "icons": {
+  "pack": "forma-regular",
+  "sizes": [
+   16
+  ],
+  "color": "currentColor",
+  "items": {
+   "star": {
+    "id": "KuQXYVYhKuCb",
+    "commonName": "star"
+   },
+   "star-filled": {
+    "id": "RkA1G4VuUWJC",
+    "commonName": "star",
+    "pack": "forma-regular-filled"
+   },
+   "archive": {
+    "id": "zrNjApVSHm6y",
+    "commonName": "box"
+   },
+   "back": {
+    "id": "vdA1uiW623ER",
+    "commonName": "back"
+   },
+   "checkmark": {
+    "id": "mjbmZaqL8EJr",
+    "commonName": "checkmark"
+   },
+   "checked": {
+    "id": "fDa7Jx8Z0rdW",
+    "commonName": "checked"
+   },
+   "error": {
+    "id": "X6qS5Zo4hQPY",
+    "commonName": "error"
+   },
+   "inbox": {
+    "id": "ptifLediCTQe",
+    "commonName": "inbox"
+   },
+   "checked-checkbox": {
+    "id": "tihYP7IJdnmu",
+    "commonName": "checked-checkbox"
+   },
+   "question-mark": {
+    "id": "bR7fM8NSPDhL",
+    "commonName": "question-mark"
+   },
+   "close": {
+    "id": "Qgjnp78cDeJi",
+    "commonName": "delete-sign"
+   },
+   "shield": {
+    "id": "gdenjiCMzIXV",
+    "commonName": "shield"
+   },
+   "plug": {
+    "id": "huNh7ogBs4wI",
+    "commonName": "plug"
+   },
+   "key": {
+    "id": "kVKdB5BnYQ0h",
+    "commonName": "key-security"
+   },
+   "chat": {
+    "id": "oEDs6iTvLfHO",
+    "commonName": "speech-bubble-with-dots"
+   },
+   "hand": {
+    "id": "6YS8Tit5O9tN",
+    "commonName": "hand"
+   },
+   "eye": {
+    "id": "RzBtKwnyPvYk",
+    "commonName": "visible"
+   },
+   "more": {
+    "id": "53DXqxPiI1PD",
+    "commonName": "more"
+   },
+   "user": {
+    "id": "Or3Eb98tGbJL",
+    "commonName": "user"
+   },
+   "merge": {
+    "id": "Z8abBGyZdbem",
+    "commonName": "merge-git"
+   },
+   "pause": {
+    "id": "V7jy8bjMDAzo",
+    "commonName": "circled-pause"
+   },
+   "compass": {
+    "id": "agP5MiwyBE5K",
+    "commonName": "compass"
+   },
+   "clock": {
+    "id": "i0JZUzTEcNXe",
+    "commonName": "clock"
+   },
+   "comment": {
+    "id": "gFDEU6xka9fu",
+    "commonName": "speech-bubble"
+   }
+  }
+ },
+ "tokens": {
+  "iconColor": "--muted-foreground",
+  "accent": "--primary"
+ }
+}
